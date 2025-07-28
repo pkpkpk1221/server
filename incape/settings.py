@@ -26,10 +26,6 @@ DEBUG = os.getenv('DEBUG', 'False') == 'True'
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',')
 
 # ✅ print 문은 여기 아래에서 테스트해야 합니다
-print("✅ DEBUG =", DEBUG)
-print("✅ SECRET_KEY =", SECRET_KEY)
-print("✅ DB_USER =", os.getenv('DB_USER'))
-print("✅ DB_PASSWORD =", os.getenv('DB_PASSWORD'))
 
 LOGIN_URL = '/admin/login/'
 # Application definition

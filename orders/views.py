@@ -736,8 +736,11 @@ def download_barcodealias_template(request):
 @staff_member_required
 def download_barcodealias_filtered(request):
     query = request.GET.get("q", "").strip()
+    created_from = request.GET.get("created_at__gte", "").strip()
+    created_to = request.GET.get("created_at__lte", "").strip()
 
     queryset = BarcodeAlias.objects.all()
+
     if query:
         queryset = queryset.filter(
             Q(alias_barcode__icontains=query) |
@@ -745,6 +748,12 @@ def download_barcodealias_filtered(request):
             Q(product_name__icontains=query) |
             Q(created_by__username__icontains=query)
         )
+
+    if created_from:
+        queryset = queryset.filter(created_at__gte=created_from)
+
+    if created_to:
+        queryset = queryset.filter(created_at__lte=created_to)
 
     wb = openpyxl.Workbook()
     ws = wb.active

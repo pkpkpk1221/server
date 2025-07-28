@@ -12,10 +12,9 @@
   {% if perms.orders.view_barcodealias %}
     {% with encoded_query=request.GET.urlencode|urlencode %}
       <li>
-        <a href="{% url 'barcodealias_download_filtered' %}?{{ encoded_query }}">
-          📥 필터 적용 다운로드
-        </a>
-      </li>
+      <a href="{% url 'admin:barcodealias_download_filtered' %}?{{ request.GET.urlencode }}">다운로드</a>
+    </li>
+
     {% endwith %}
   {% endif %}
 
