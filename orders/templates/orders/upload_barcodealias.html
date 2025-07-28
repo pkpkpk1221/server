@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <h2>📤 잔코드 매핑 엑셀 업로드</h2>
+
+  <div style="margin-bottom: 20px;">
+    <p>📝 <strong>업로드 양식 안내:</strong></p>
+    <ul>
+      <li><strong>열 순서:</strong> <code>리뉴얼 바코드</code>, <code>기존 바코드</code>, <code>상품명 (선택)</code></li>
+      <li>엑셀 파일 확장자는 <code>.xlsx</code>만 지원됩니다.</li>
+      <li>중복된 리뉴얼 바코드가 있을 경우 기존 항목을 <strong>업데이트</strong>합니다.</li>
+    </ul>
+    <a href="{% url 'download_barcodealias_template' %}" class="btn btn-outline-primary">📄 업로드 양식 다운로드</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="excel_file" accept=".xlsx,.xls" required>
+    <button type="submit" class="default">업로드</button>
+  </form>
+{% endblock %}

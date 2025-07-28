@@ -1,0 +1,60 @@
+# ❗ 보안: 민감 정보
+.env
+
+# 🐍 Python 캐시 및 임시 파일
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# 🔧 IDE 설정
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 🗃️ 운영체제 기본 파일
+.DS_Store
+Thumbs.db
+
+# 📦 가상환경 (선택)
+venv/
+.env/
+env/
+ENV/
+
+# 🧪 테스트, 커버리지
+htmlcov/
+.coverage
+.tox/
+.nox/
+.cache/
+.pytest_cache/
+coverage.xml
+
+# 🧵 Django-specific
+db.sqlite3
+*.log
+*.pot
+*.mo
+*.bak
+*.tmp
+
+# 🔧 Static/media (배포 시 제외)
+staticfiles/
+media/
+
+# 🚫 MySQL 백업 파일 등
+*.sql
+*.gz
+
+# 🪛 Migrations (선택: 초기 개발용이라면 무시 가능)
+# */migrations/
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# 📦 Node modules (만약 JS 포함 시)
+node_modules/
+npm-debug.log
+yarn-error.log

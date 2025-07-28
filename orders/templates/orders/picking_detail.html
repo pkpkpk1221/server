@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>피킹 상세</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body {
+      background-color: #ffffff !important;
+    }
+
+    .bg-light-green {
+      background-color: #d4f4dd !important;
+    }
+
+    .picked-input {
+      height: 20px;
+      font-size: 1rem;
+      padding: 0 0.25rem;
+      line-height: 1;
+      font-weight: bold;
+    }
+
+    .btn-sm {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .btn-xs {
+      font-size: 0.65rem;
+      padding: 0.1rem 0.4rem;
+      line-height: 1;
+      height: 20px;
+    }
+
+    .btn-prepacked {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .picking-card {
+      background-color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      margin: 1px 0 !important;
+    }
+
+    .picking-card .card-body {
+      font-size: 0.7rem;
+      padding: 1rem;
+    }
+
+    .picking-card .fw-bold {
+      font-size: 0.75rem;
+    }
+
+    .picking-card .text-muted {
+      font-size: 0.65rem;
+    }
+
+    .picking-card .input-group input,
+    .picking-card .input-group .btn {
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 576px) {
+      .picking-card {
+        background-color: #ffffff;
+        margin: 1px 0 !important;
+      }
+
+      .picking-card .card-body {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.25rem;
+      }
+
+      .picked-input {
+        height: 24px;
+        font-size: 1rem;
+        font-weight: bold;
+      }
+
+      .btn-sm {
+        font-size: 0.8rem;
+      }
+
+      .btn-xs {
+        font-size: 0.75rem;
+        height: 24px;
+      }
+
+      .swal2-title {
+        font-size: 1rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light">
+<div class="container py-2">
+  <div class="alert alert-success py-2 mb-2 rounded-3" style="font-size: 0.8rem;">
+    <div class="fw-bold">
+      송장번호: <span class="text-dark">{{ delivery_number }}</span>
+    </div>
+        {% if items %}
+        <div class="mt-1">
+        통합주문번호: <strong>{{ items.0.order_number }}</strong>
+      </div>
+      <div>
+        주문일자: <strong>{{ items.0.order_date|date:"Y-m-d" }}</strong>
+      </div>
+      <div>
+        사이트: <strong>{{ items.0.site_name }}</strong> /
+        수취인: <strong>{{ items.0.recipient_name }}</strong>
+      </div>
+      {% endif %}
+    </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <button id="prepack-btn" class="btn {% if is_prepacked %}btn-primary text-white{% else %}btn-outline-primary{% endif %} btn-sm">
+      📦 선포장
+    </button>
+    <div class="text-muted small">
+      👤 피킹 담당자: <strong>{{ user.username }}</strong>
+    </div>
+  </div>
+
+  {% for item in items %}
+  <div class="card mb-3 picking-card" data-id="{{ item.id }}">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="text-break">
+          {{ item.product_name }}
+        </div>
+        <div class="fw-bold text-nowrap">
+          <div class="fw-bold text-nowrap">
+            수량: <span class="quantity-value">{{ item.quantity }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="text-muted mb-1">
+        바코드: {{ item.barcode }} | 재고: {{ item.stock_quantity|default:"-" }}
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="text-muted mb-0">
+          위치: <span class="fw-bold text-dark" >{{ item.location_code|default:"-" }}</span>
+        </div>
+                <div class="input-group input-group-sm" style="max-width: 110px;">
+          <button class="btn btn-outline-secondary btn-minus btn-xs" data-id="{{ item.id }}">-</button>
+          <input type="number" class="form-control text-center picked-input" data-id="{{ item.id }}" min="0" value="{{ item.picked_quantity|default:0 }}">
+          <button class="btn btn-outline-secondary btn-plus btn-xs" data-id="{{ item.id }}">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="text-center my-4">
+    <a href="{% url 'picking_home' %}" class="btn btn-primary fw-bold px-4 py-2 btn-sm w-100">
+      ✅ 저장하고 다음 송장으로 이동
+    </a>
+  </div>
+
+  <div class="text-center mb-5">
+    <button class="btn btn-danger fw-bold px-4 py-2 btn-sm w-100" data-delivery="{{ delivery_number }}" onclick="markNotShipped(this)">
+      ❌ 미출고 처리하기
+    </button>
+  </div>
+</div>
+
+<script>
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + "=")) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  function markNotShipped(buttonElement) {
+    const deliveryNumber = buttonElement.dataset.delivery;
+    const csrftoken = getCookie("csrftoken");
+
+    Swal.fire({
+      title: '미출고 처리하시겠습니까?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: '네, 처리합니다',
+      cancelButtonText: '취소'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        fetch(`/orders/mark-not-shipped/?delivery_number=${deliveryNumber}`, {
+          method: "GET",
+          headers: { "X-CSRFToken": csrftoken }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            Swal.fire({
+              title: '처리 완료',
+              text: '✅ 미출고 처리 완료되었습니다.',
+              icon: 'success',
+              timer: 2000,
+              showConfirmButton: false
+            });
+            setTimeout(() => { window.location.href = "{% url 'picking_home' %}"; }, 2000);
+          } else {
+            Swal.fire('오류', '❌ 처리 실패: ' + data.error, 'error');
+          }
+        })
+        .catch(error => {
+          Swal.fire('서버 오류', '❌ 서버와 통신에 실패했습니다.', 'error');
+          console.error(error);
+        });
+      }
+    });
+  }
+
+  const updateUrl = "{% url 'picking_update' %}";
+
+  function updatePickedQuantity(id, qty) {
+    $.post(updateUrl, {
+      id: id,
+      picked_quantity: qty,
+      csrfmiddlewaretoken: '{{ csrf_token }}'
+    }, function(res) {
+      if (res.status !== "success") {
+        alert("수정 실패: " + res.status);
+      }
+    });
+  }
+
+  let interval;
+
+  function startAdjust(btn, delta) {
+    const input = btn.closest(".input-group").querySelector(".picked-input");
+    if (!input) return;
+
+    const quantity = parseInt(input.dataset.originalQuantity) || 0;
+
+    // 첫 증가
+    input.value = Math.max(0, parseInt(input.value || 0) + delta);
+    syncInputColor($(input), quantity);
+
+    // 반복 증가
+    interval = setInterval(() => {
+      input.value = Math.max(0, parseInt(input.value || 0) + delta);
+      syncInputColor($(input), quantity);
+    }, 100); // ← 속도: 100ms마다 증가
+  }
+
+  function stopAdjust() {
+    clearInterval(interval);
+  }
+
+  function syncInputColor(input, quantity) {
+  let val = parseInt(input.val()) || 0;
+  let card = input.closest(".picking-card");
+
+  // ✅ 모든 색상 클래스 제거
+  card.removeClass("bg-light-green bg-warning bg-danger");
+
+  // ✅ 새로운 조건으로 색상 지정
+  if (val === quantity) {
+    card.addClass("bg-light-green");
+  } else if (val > quantity) {
+    card.addClass("bg-danger");
+  } 
+}
+
+  $(".btn-plus, .btn-minus").on("mousedown", function () {
+    let id = $(this).data("id");
+    let input = $(".picked-input[data-id='" + id + "']");
+    let val = parseInt(input.val()) || 0;
+    let newVal = $(this).hasClass("btn-plus") ? val + 1 : Math.max(0, val - 1);
+    input.val(newVal).trigger("change");
+  });
+
+  $(".picked-input").on("change", function () {
+    let input = $(this);
+    let id = input.data("id");
+    let qty = parseInt(input.val()) || 0;
+    updatePickedQuantity(id, qty);
+    let quantity = parseInt(input.closest(".card-body").find(".quantity-value").text()) || 0;
+    syncInputColor(input, quantity);
+  });
+
+  $(".picked-input").each(function () {
+    let input = $(this);
+    let quantity = parseInt(input.closest(".card-body").find(".quantity-value").text()) || 0;
+    syncInputColor(input, quantity);
+  });
+
+  const toggleUrl = "{% url 'toggle_prepack_status' %}";
+  let isPrepacked = "{{ is_prepacked|yesno:'true,false' }}" === "true";
+
+  $("#prepack-btn").click(function () {
+    isPrepacked = !isPrepacked;
+    $(this).toggleClass("btn-outline-primary btn-prepacked");
+
+    $.post(toggleUrl, {
+      delivery_number: "{{ delivery_number }}",
+      status: isPrepacked ? "1" : "0",
+      csrfmiddlewaretoken: '{{ csrf_token }}'
+    }, function (res) {
+      if (!res.success) {
+        alert("상태 저장 실패: " + res.error);
+      } else {
+        location.reload();
+      }
+    });
+  });
+</script>
+</body>
+</html>

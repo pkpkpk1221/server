@@ -1,0 +1,23 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  {% if perms.orders.add_barcodealias %}
+    <li>
+      <a href="{% url 'upload_barcodealias' %}">
+        📤 업로드
+      </a>
+    </li>
+  {% endif %}
+
+  {% if perms.orders.view_barcodealias %}
+    {% with encoded_query=request.GET.urlencode|urlencode %}
+      <li>
+        <a href="{% url 'barcodealias_download_filtered' %}?{{ encoded_query }}">
+          📥 필터 적용 다운로드
+        </a>
+      </li>
+    {% endwith %}
+  {% endif %}
+
+  {{ block.super }}
+{% endblock %}

@@ -1,0 +1,28 @@
+<h3>주문 상세 정보</h3>
+<table class="table">
+  <tr><th>주문번호</th><td>{{ order.order_number }}</td></tr>
+  <tr><th>상품명</th><td>{{ order.product_name }}</td></tr>
+  <tr><th>수량</th><td>{{ order.quantity }}</td></tr>
+  <tr><th>수취인</th><td>{{ order.recipient_name }}</td></tr>
+  <!-- 나머지 필드들도 동일하게 나열 -->
+</table>
+
+<h4 class="mt-4">📦 이 주문번호에 포함된 다른 상품들</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>상품명</th>
+      <th>수량</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in same_order_items %}
+    <tr>
+      <td>{{ item.product_name }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>{{ item.remarks }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

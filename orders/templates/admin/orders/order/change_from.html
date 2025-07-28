@@ -1,0 +1,32 @@
+{% extends "admin/change_form.html" %}
+
+{% block after_related_objects %}
+<h3>📦 같은 주문번호의 전체 주문 목록</h3>
+
+<table style="border-collapse: collapse; width: 100%;">
+    <thead>
+        <tr>
+            <th style="border: 1px solid #ccc; padding: 6px;">상품명</th>
+            <th style="border: 1px solid #ccc; padding: 6px;">수량</th>
+            <th style="border: 1px solid #ccc; padding: 6px;">잔코드</th>
+            <th style="border: 1px solid #ccc; padding: 6px;">수량 x 사입</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in related_orders %}
+        <tr>
+            <td style="border: 1px solid #ccc; padding: 6px;">{{ item.product_name }}</td>
+            <td style="border: 1px solid #ccc; padding: 6px;">{{ item.quantity }}</td>
+            <td style="border: 1px solid #ccc; padding: 6px;">{{ item.jancode }}</td>
+            <td style="border: 1px solid #ccc; padding: 6px;">
+                {% if item.quantity and item.unit_price %}
+                    {{ item.quantity|floatformat:2 }} x {{ item.unit_price|floatformat:2 }} = {{ item.quantity|floatformat:2|floatformat }} * {{ item.unit_price|floatformat:2 }} 
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

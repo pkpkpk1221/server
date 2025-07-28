@@ -1,0 +1,59 @@
+{% extends "admin/change_list.html" %}
+{% load admin_urls static %}
+
+{% block content %}
+
+
+  <div id="content-main">
+    <!-- ✅ 피킹 상태 필터 -->
+    <form method="get" style="margin-bottom: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <label for="picking_filter" style="margin: 0;">피킹 상태:</label>
+        <select name="picking_status" id="picking_filter" onchange="this.form.submit();">
+          <option value="">-- 전체 --</option>
+          <option value="대기" {% if picking_status == '대기' %}selected{% endif %}>대기</option>
+          <option value="피킹중" {% if picking_status == '피킹중' %}selected{% endif %}>피킹중</option>
+          <option value="완료" {% if picking_status == '완료' %}selected{% endif %}>완료</option>
+          <option value="선포장" {% if picking_status == '선포장' %}selected{% endif %}>선포장</option>
+          <option value="미출고" {% if picking_status == '미출고' %}selected{% endif %}>미출고</option>
+        </select>
+      </div>
+    </form>
+
+    {{ block.super }}
+  </div>
+{% endblock %}
+
+{% block extrastyle %}
+  <style>
+    /* ✅ 우측 필터 제거 */
+    #changelist-filter {
+      display: none !important;
+    }
+
+    /* ✅ 테이블 너비 늘리기 */
+    #content-main {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .results table {
+      width: 100% !important;
+    }
+
+    .results table th,
+    .results table td {
+      white-space: nowrap;
+    }
+  </style>
+{% endblock %}
+{% block object-tools-items %}
+  {{ block.super }}
+  <li>
+    <a href="{% url 'admin:orders_upload_excel' %}" class="button">📤 엑셀 업로드</a>
+  </li>
+  <li>
+    <a href="{% url 'download_orders' %}?{{ request.GET.urlencode }}" class="button">엑셀 다운로드</a>
+
+  </li>
+{% endblock %}

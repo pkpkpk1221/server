@@ -1,0 +1,14 @@
+{% load admin_urls %}
+<div class="date-range-filter">
+  <form method="get">
+    {% for param, value in cl.params.items %}
+      {% if param != 'start_date' and param != 'end_date' %}
+        <input type="hidden" name="{{ param }}" value="{{ value }}">
+      {% endif %}
+    {% endfor %}
+    <input type="date" name="start_date" value="{{ request.GET.start_date }}">
+    ~
+    <input type="date" name="end_date" value="{{ request.GET.end_date }}">
+    <button type="submit" class="button">적용</button>
+  </form>
+</div>

@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+  <div style="max-width: 500px; margin: 100px auto; text-align: center;">
+    <h2 style="color: red;">🚫 로그인 차단</h2>
+    <p style="font-size: 16px; margin-top: 20px;">
+      로그인 실패가 반복되어 <strong>임시 차단</strong>되었습니다.<br>
+      나중에 다시 시도해주세요.
+    </p>
+    <a href="{% url 'admin:login' %}" class="button default" style="margin-top: 30px; display: inline-block;">
+      로그인 페이지로 돌아가기
+    </a>
+  </div>
+{% endblock %}

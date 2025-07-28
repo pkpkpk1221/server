@@ -1,0 +1,12 @@
+
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block object-tools-items %}
+  {{ block.super }}
+  <li>
+    <a class="button" href="{% url 'admin:completedorder_download_filtered' %}?{{ request.GET.urlencode }}">
+      📥 엑셀 다운로드
+    </a>
+  </li>
+{% endblock %}

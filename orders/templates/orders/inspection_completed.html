@@ -1,0 +1,35 @@
+<!-- templates/orders/inspection_completed.html -->
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+  <h1>검수 완료 목록</h1>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>송장번호</th>
+        <th>상품명</th>
+        <th>잔코드</th>
+        <th>주문수량</th>
+        <th>검수수량</th>
+        <th>검수완료 여부</th>
+        <th>피킹담당자</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for result in inspection_results %}
+      <tr>
+        <td>{{ result.delivery_number }}</td>
+        <td>{{ result.product_name }}</td>
+        <td>{{ result.barcode }}</td>
+        <td>{{ result.ordered_quantity }}</td>
+        <td>{{ result.inspected_quantity }}</td>
+        <td>{{ result.is_completed|yesno:"✅,❌" }}</td>
+        <td>{{ item.picker_name }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">검수 완료된 항목이 없습니다.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
