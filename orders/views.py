@@ -225,7 +225,7 @@ def upload_orders(request):
 
         for order_number, row_list in grouped_orders.items():
             has_prepacked = any(
-                str(r.get("선포장") or "").strip() in ["1", "True", "TRUE", "true", "예", "O", "必要", "R"]
+                str(r.get("선포장") or "").strip() in ["1", "True", "TRUE", "true", "예", "O", "必要"]
                 for r in row_list
             )
 

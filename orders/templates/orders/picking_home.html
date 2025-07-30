@@ -1,4 +1,3 @@
-
 {% if messages %}
   <div class="alert alert-danger text-center small mb-3">
     {% for message in messages %}
@@ -16,34 +15,36 @@
 
   <!-- Bootstrap 5 -->
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-  <script src="{% static 'js/zxing-library.min.js' %}"></script>
+
+  <!-- ✅ html5-qrcode JS -->
+  <script src="{% static 'js/html5-qrcode.js' %}"></script>
 </head>
 <body class="bg-light">
 
-  <div class="container py-5">
-    <h4 class="mb-4 fw-bold text-center">📦 송장번호 </h4>
+<div class="container py-5">
+  <h4 class="mb-4 fw-bold text-center">📦 송장번호</h4>
 
-    <!-- Form -->
-    <form method="get" action="{% url 'picking_detail_by_delivery' %}" id="picking-form">
-      <div class="input-group input-group-lg mb-3">
-        <input type="text" id="delivery_number" name="delivery_number" class="form-control" placeholder="송장번호 입력" required autofocus>
-        <button type="submit" class="btn btn-primary fw-bold">시작</button>
-      </div>
-    </form>
-
-    <!-- 카메라 스캔 버튼 -->
-    <div class="d-grid mb-3">
-      <button id="start-scan" class="btn btn-outline-dark btn-lg fw-bold py-3">
-        📷 CAMERA SCAN
-      </button>
+  <!-- Form -->
+  <form method="get" action="{% url 'picking_detail_by_delivery' %}" id="picking-form">
+    <div class="input-group input-group-lg mb-3">
+      <input type="text" id="delivery_number" name="delivery_number" class="form-control" placeholder="송장번호 입력" required autofocus>
+      <button type="submit" class="btn btn-primary fw-bold">시작</button>
     </div>
+  </form>
 
-    <!-- 카메라 영상 -->
-    <video id="scanner" width="100%" style="display:none;" autoplay></video>
-    <div id="scan-result" class="mt-2 text-center text-success fw-bold"></div>
+  <!-- CAMERA SCAN 버튼 -->
+  <div class="d-grid mb-3">
+    <button id="start-scan" class="btn btn-outline-dark btn-lg fw-bold py-3">
+      📷 CAMERA SCAN
+    </button>
   </div>
 
-  <!-- 리스트로 돌아가기 (페이지 맨 아래) -->
+  <!-- ✅ html5-qrcode 카메라 뷰 -->
+  <div id="reader" style="width: 100%; max-width: 360px; margin: 0 auto; display: none;"></div>
+  <div id="scan-result" class="mt-2 text-center text-success fw-bold"></div>
+</div>
+
+<!-- 리스트로 돌아가기 -->
 <div class="container mt-5">
   <div class="d-grid">
     <a href="{% url 'admin:index' %}" class="btn btn-success btn-sm fw-normal py-2">
@@ -54,39 +55,68 @@
 
   <!-- 스크립트 -->
   <script>
-  const button = document.getElementById('start-scan');
-  const video = document.getElementById('scanner');
-  const input = document.getElementById('delivery_number');
-  const resultBox = document.getElementById('scan-result');
-  const form = document.getElementById('picking-form');
-  const codeReader = new ZXing.BrowserBarcodeReader();
+let html5QrCode;
 
-  // ✅ 수동 입력 후 제출 시에도 공백 제거
-  form.addEventListener('submit', function(event) {
-    input.value = input.value.trim();
-  });
+function onScanSuccess(decodedText, decodedResult) {
+  const input = document.getElementById("delivery_number");
+  input.value = decodedText;
 
-  button.addEventListener('click', () => {
-    video.style.display = 'block';
-    codeReader.getVideoInputDevices().then((devices) => {
-      const deviceId = devices[0].deviceId;
-      codeReader.decodeFromVideoDevice(deviceId, video, (result, err) => {
-        if (result) {
-          const trimmedText = result.getText().trim();
-          input.value = trimmedText;
-          resultBox.innerText = `스캔됨: ${trimmedText}`;
-          codeReader.reset();
-          video.style.display = 'none';
+  document.getElementById("scan-result").innerText = `스캔됨: ${decodedText}`;
 
-          // ✅ 스캔 즉시 폼 자동 제출
-          form.submit();
-        }
+  // ✅ 자동 제출
+  document.getElementById("picking-form").submit();
+
+  // ✅ 스캔 정지 (다음 스캔 위해)
+  if (html5QrCode) {
+    html5QrCode.stop().catch(err => console.error("스캔 정지 실패:", err));
+    document.getElementById("reader").style.display = "none";
+  }
+}
+
+function startCameraScan() {
+  html5QrCode = new Html5Qrcode("reader");
+
+  Html5Qrcode.getCameras().then(devices => {
+    if (devices && devices.length) {
+      html5QrCode.start(
+        { facingMode: "environment" }, // 후면 카메라
+        {
+          fps: 10,
+          qrbox: { width: 300, height: 100 },
+          aspectRatio: 1.5
+        },
+        onScanSuccess
+      ).catch(err => {
+        console.error("카메라 시작 실패:", err);
+        alert("❌ 카메라 시작 실패");
       });
-    }).catch((err) => {
-      resultBox.innerText = "카메라 접근에 실패했습니다.";
-    });
-  });
-</script>
 
+      document.getElementById("reader").style.display = "block";
+    } else {
+      alert("❌ 사용 가능한 카메라가 없습니다");
+    }
+  }).catch(err => {
+    console.error("카메라 장치 조회 실패:", err);
+  });
+}
+
+document.getElementById("start-scan").addEventListener("click", () => {
+  startCameraScan();
+});
+</script>
+<style>
+  #reader {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  #reader video {
+    height: 180px !important;         /* ✅ 세로 길이 줄이기 */
+    width: 100% !important;
+    object-fit: contain;              /* 영상이 안 잘리게 */
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+</style>
 </body>
 </html>

@@ -314,26 +314,28 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       const resolvedBarcode = data.mapped_barcode;
-      const item = currentOrders.find(i => i.barcode === resolvedBarcode);
+      const matchingItems = currentOrders.filter(i => i.barcode === resolvedBarcode);
 
-      if (!item) {
-        showToast("❌ 해당 바코드는 목록에 없습니다 or 매핑 실패.", "error");
-        playSound("error");
-        return;
-      }
+    if (matchingItems.length === 0) {
+      showToast("❌ 해당 바코드는 목록에 없습니다 or 매핑 실패.", "error");
+      playSound("error");
+      return;
+    }
 
-      if (item.inspected >= item.ordered_quantity) {
-        showToast("⚠️ 주문 수량을 초과할 수 없습니다.", "error");
-        playSound("error");
-        return;
-      }
+    // ✅ 아직 수량이 남은 항목 찾기
+    const targetItem = matchingItems.find(i => i.inspected < i.ordered_quantity);
 
-      item.inspected += 1;
-      showToast(`✅ ${item.product_name} 스캔 완료 (${item.inspected} / ${item.ordered_quantity})`, "success");
+    if (!targetItem) {
+      showToast("⚠️ 주문 수량을 초과할 수 없습니다.", "error");
+      playSound("error");
+      return;
+    }
 
-      
-      renderTable();
-      checkIfAllInspectedAndComplete();
+    targetItem.inspected += 1;
+
+    showToast(`✅ ${targetItem.product_name} 스캔 완료 (${targetItem.inspected} / ${targetItem.ordered_quantity})`, "success");
+    renderTable();
+    checkIfAllInspectedAndComplete();
 
     } catch (err) {
       console.error(err);
